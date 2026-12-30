@@ -1,0 +1,26 @@
+{
+  "name": "fuel-demand-negombo",
+  "version": "1.0.0",
+  "description": "Fuel Demand Prediction & Personal Fuel Management System for Negombo Town",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "setup-db": "node scripts/setupDatabase.js",
+    "migrate:email": "node scripts/migrateEmail.js",
+    "test:email": "node scripts/testEmailFeatures.js",
+    "migrate:profile": "node scripts/migrateProfile.js",
+    "test:profile": "node scripts/testProfile.js",
+    "migrate:stations": "node scripts/migrateStationNotifications.js",
+    "test:stations": "node scripts/testStationNotifications.js"
+  },
+  "dependencies": {
+    "axios": "^1.18.1",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "express-session": "^1.18.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.11.0"
+  }
+}
