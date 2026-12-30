@@ -1,0 +1,161 @@
+body{
+    background:
+        linear-gradient(
+            rgba(8,15,35,0.75),
+            rgba(8,15,35,0.75)
+        ),
+        url('../images/bg.jpg');
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    
+}
+
+.auth-card{
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    border: 1px solid rgba(255,255,255,0.3);
+
+    box-shadow:
+        0 25px 50px rgba(0,0,0,0.25),
+        0 0 40px rgba(37,99,235,0.15);
+}
+
+.auth-card h1{
+    color:#2563eb;
+}
+
+.auth-card::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+
+    background:
+      linear-gradient(
+        135deg,
+        rgba(255,255,255,.25),
+        transparent
+      );
+}
+
+.auth-card{
+    background: rgba(255,255,255,0.18) !important;
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    border: 1px solid rgba(255,255,255,0.25);
+
+    box-shadow:
+        0 20px 50px rgba(0,0,0,0.25);
+
+    border-radius: 24px;
+}
+
+.auth-card h1{
+    color:#ffffff !important;
+}
+
+.auth-card .subtitle{
+    color:rgba(255,255,255,.85) !important;
+}
+
+.auth-card label{
+    color:#ffffff !important;
+}
+
+.auth-page .form-control{
+    background: rgba(255,255,255,.15) !important;
+
+    border:1px solid rgba(255,255,255,.25) !important;
+
+    color:white !important;
+
+    backdrop-filter:blur(10px);
+}
+
+.auth-page .form-control::placeholder{
+    color:rgba(255,255,255,.75) !important;
+}
+
+.auth-page select.form-control{
+    color:white !important;
+}
+
+.auth-page select.form-control option{
+    background:#1e293b !important;
+    color:white !important;
+}
+
+.field-hint{
+    display:block;
+    margin-top:0.35rem;
+    color:rgba(255,255,255,.8);
+    font-size:0.8rem;
+}
+
+.otp-input{
+    letter-spacing:0.4rem;
+    text-align:center;
+    font-size:1.4rem;
+    font-weight:700;
+}
+
+.otp-timer{
+    text-align:center;
+    color:#dbeafe;
+    margin:0.25rem 0 1rem;
+}
+
+.otp-alert{
+    min-height:1.25rem;
+    margin-bottom:0.75rem;
+    text-align:center;
+}
+
+.otp-alert.error{ color:#fecaca; }
+.otp-alert.success{ color:#bbf7d0; }
+
+#verifyStep h2{
+    text-align:center;
+    color:#ffffff;
+    margin-bottom:0.4rem;
+}
+
+.auth-page .btn-primary{
+    background:
+    linear-gradient(
+        135deg,
+        #3b82f6,
+        #2563eb
+    ) !important;
+
+    border:none;
+}
+
+.auth-page{
+    background:
+        linear-gradient(
+            rgba(8,15,35,0.65),
+            rgba(8,15,35,0.65)
+        ),
+        url('../images/bg.jpg') !important;
+
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+}
+
+.auth-footer{
+    color:#cbd5e1 !important;
+}
+
+.auth-footer a{
+    color:#60A5FA !important;
+}

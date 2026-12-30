@@ -1,0 +1,175 @@
+/* ==========================
+   LOGIN PAGE ONLY
+========================== */
+
+.auth-page{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:30px;
+
+    background:
+    linear-gradient(
+        rgba(0,0,0,.35),
+        rgba(0,0,0,.35)
+    ),
+    url('/images/Fule2-background.jpg');
+
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+}
+
+/* Glass Card */
+
+.auth-card{
+    width:100%;
+    max-width:500px;
+
+    padding:45px;
+
+    border-radius:24px;
+
+    background:rgba(255,255,255,.10);
+
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+
+    border:1px solid rgba(255,255,255,.25);
+
+    box-shadow:
+        0 8px 32px rgba(0,0,0,.25);
+    
+}
+
+/* Heading */
+
+.auth-card h1{
+    text-align:center;
+    color:white;
+
+    font-size:2.3rem;
+    font-weight:700;
+
+    margin-bottom:10px;
+
+    text-shadow:
+        0 2px 10px rgba(0,0,0,.2);
+}
+
+.subtitle{
+    text-align:center;
+
+    color:#ffffff;
+
+    font-size:1rem;
+
+    font-weight:600;
+
+    margin-bottom:30px;
+}
+
+/* Form */
+
+.form-group{
+    margin-bottom:20px;
+}
+
+.form-group label{
+    display:block;
+
+    margin-bottom:8px;
+
+    font-weight:600;
+
+    color:white;
+}
+
+.form-control{
+    width:100%;
+    height:55px;
+
+    background:rgba(255,255,255,.15);
+
+    border:1px solid rgba(255,255,255,.25);
+
+    border-radius:12px;
+
+    padding:0 15px;
+
+    font-size:15px;
+
+    color:white;
+
+    transition:.3s;
+}
+
+.form-control::placeholder{
+    color:rgba(255,255,255,.70);
+}
+
+.form-control:focus{
+    outline:none;
+
+    border-color:#60a5fa;
+
+    box-shadow:
+        0 0 0 4px rgba(96,165,250,.18);
+}
+
+/* Button */
+
+.btn-primary{
+    width:100%;
+    height:55px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:
+    linear-gradient(
+        135deg,
+        #3b82f6,
+        #2563eb
+    );
+
+    color:white;
+
+    font-size:16px;
+    font-weight:700;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+    box-shadow:
+        0 10px 25px rgba(37,99,235,.35);
+}
+
+.btn-primary:hover{
+    transform:translateY(-2px);
+}
+
+/* Footer */
+
+.auth-card .subtitle{
+    color:#F8FAFC;
+}
+
+.auth-footer{
+    text-align:center;
+    margin-top:20px;
+    color:#cbd5e1 !important;
+}
+
+.auth-footer a{
+    color:#60A5FA !important;
+    font-weight:600;
+    text-decoration:none;
+}
+
+.auth-footer a:hover{
+    color:#93C5FD !important;
+}

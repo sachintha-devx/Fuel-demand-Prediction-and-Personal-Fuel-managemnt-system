@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Fuel Management System</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/register.css">
+</head>
+<body>
+<div id="page-loader">
+    <span class="loader"></span>
+</div>
+  <div class="auth-page">
+    <div class="auth-card">
+      <h1>Create Account</h1>
+      <p class="subtitle">Register for fuel management in Negombo</p>
+      <div id="alertBox"></div>
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" class="form-control" required maxlength="100">
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" class="form-control" required maxlength="150">
+        </div>
+        <div class="form-group">
+          <label for="vehicleType">Vehicle Type</label>
+          <select id="vehicleType" class="form-control">
+            <option value="Car">Car</option>
+            <option value="Motorcycle">Motorcycle</option>
+            <option value="Three-wheeler">Three-wheeler</option>
+            <option value="Van">Van</option>
+            <option value="Bus">Bus</option>
+            <option value="Truck">Truck</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="form-control" required minlength="8">
+          <small class="field-hint">At least 8 characters, with a letter and a number.</small>
+        </div>
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" class="form-control" required minlength="8">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Register</button>
+      </form>
+      <div id="verifyStep" hidden>
+        <h2>Verify your email</h2>
+        <p class="subtitle">Enter the 6-digit code sent to <strong id="verifyEmail"></strong></p>
+        <div id="otpAlert" class="otp-alert"></div>
+        <div class="form-group">
+          <label for="otp">Verification code</label>
+          <input type="text" id="otp" class="form-control otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000">
+        </div>
+        <p id="otpTimer" class="otp-timer">Code expires in 5:00</p>
+        <button type="button" id="verifyBtn" class="btn btn-primary" style="width:100%">Verify Email</button>
+        <button type="button" id="resendBtn" class="btn btn-secondary" style="width:100%;margin-top:0.75rem" disabled>Resend OTP</button>
+      </div>
+      <div class="auth-footer">
+        Already have an account? <a href="/login.html">Login</a>
+      </div>
+    </div>
+  </div>
+  <script src="/js/api.js"></script>
+  <script>
+    const registerForm = document.getElementById('registerForm');
+    const verifyStep = document.getElementById('verifyStep');
+    const otpInput = document.getElementById('otp');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const resendBtn = document.getElementById('resendBtn');
+    const otpAlert = document.getElementById('otpAlert');
+    const otpTimer = document.getElementById('otpTimer');
+    let pendingEmail = '';
+    let expiryTimer = null;
+    let resendTimer = null;
+
+    function setOtpMessage(message, type) {
+      otpAlert.textContent = message || '';
+      otpAlert.className = 'otp-alert' + (type ? ' ' + type : '');
+    }
+
+    function formatSeconds(total) {
+      const minutes = Math.floor(total / 60);
+      const seconds = total % 60;
+      return minutes + ':' + String(seconds).padStart(2, '0');
+    }
+
+    function startCountdown(expiresInSeconds, resendCooldownSeconds) {
+      clearInterval(expiryTimer);
+      clearInterval(resendTimer);
+      let remaining = Number(expiresInSeconds) || 0;
+      let cooldown = Number(resendCooldownSeconds) || 0;
+      const render = () => {
+        otpTimer.textContent = remaining > 0
+          ? 'Code expires in ' + formatSeconds(remaining)
+          : 'This code has expired. Request a new one.';
+        resendBtn.disabled = cooldown > 0;
+        resendBtn.textContent = cooldown > 0 ? 'Resend OTP (' + cooldown + 's)' : 'Resend OTP';
+      };
+      render();
+      expiryTimer = setInterval(() => {
+        remaining = Math.max(0, remaining - 1);
+        cooldown = Math.max(0, cooldown - 1);
+        render();
+      }, 1000);
+    }
+
+    function showVerifyStep(email, expiresInSeconds, resendCooldownSeconds) {
+      pendingEmail = email;
+      sessionStorage.setItem('fdpsPendingEmail', email);
+      document.getElementById('verifyEmail').textContent = email;
+      registerForm.hidden = true;
+      verifyStep.hidden = false;
+      setOtpMessage('');
+      startCountdown(expiresInSeconds, resendCooldownSeconds);
+      otpInput.focus();
+    }
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      if (password !== confirmPassword) {
+        showAlert('alertBox', 'Password and confirmation password do not match.');
+        return;
+      }
+      try {
+        const data = await API.post('/api/auth/register', {
+          name: document.getElementById('name').value,
+          email: document.getElementById('email').value,
+          password,
+          confirmPassword,
+          vehicleType: document.getElementById('vehicleType').value,
+        });
+        showVerifyStep(data.email, data.expiresInSeconds, data.resendCooldownSeconds);
+      } catch (err) {
+        showAlert('alertBox', err.message);
+      }
+    });
+
+    verifyBtn.addEventListener('click', async () => {
+      verifyBtn.disabled = true;
+      try {
+        const data = await API.post('/api/auth/verify-email', {
+          email: pendingEmail,
+          otp: otpInput.value.trim(),
+        });
+        sessionStorage.removeItem('fdpsPendingEmail');
+        const welcomeNote = data.welcomeEmail && data.welcomeEmail.delivered
+          ? ' A welcome email was sent.'
+          : ' Your account is active. The welcome email could not be confirmed.';
+        setOtpMessage('Email verified. Please login to continue.' + welcomeNote, 'success');
+        setTimeout(() => {
+          window.location.href = '/login.html';
+        }, 1500);
+      } catch (err) {
+        setOtpMessage(err.message, 'error');
+        verifyBtn.disabled = false;
+      }
+    });
+
+    resendBtn.addEventListener('click', async () => {
+      resendBtn.disabled = true;
+      try {
+        const data = await API.post('/api/auth/resend-otp', { email: pendingEmail });
+        otpInput.value = '';
+        setOtpMessage('A new verification code was sent.', 'success');
+        startCountdown(data.expiresInSeconds, data.resendCooldownSeconds);
+      } catch (err) {
+        setOtpMessage(err.message, 'error');
+        resendBtn.disabled = false;
+      }
+    });
+
+    const savedEmail = sessionStorage.getItem('fdpsPendingEmail');
+    if (savedEmail) {
+      API.get('/api/auth/verification-status?email=' + encodeURIComponent(savedEmail))
+        .then((status) => {
+          if (status.pending) {
+            showVerifyStep(savedEmail, status.expiresInSeconds, status.resendCooldownSeconds);
+          }
+        })
+        .catch(() => {});
+    }
+  </script>
+  <script>
+    window.addEventListener('load', () => {
+
+        setTimeout(() => {
+
+            const loader =
+            document.getElementById('page-loader');
+
+            if(loader){
+                loader.classList.add('hide');
+            }
+
+        }, 1600);
+
+    });
+</script>
+</body>
+</html>

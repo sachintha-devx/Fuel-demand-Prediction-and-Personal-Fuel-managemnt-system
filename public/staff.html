@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Dashboard - Fuel Management System</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/shell.css">
+</head>
+<body>
+<div id="page-loader">
+    <span class="loader"></span>
+</div>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/staff.html" class="navbar-brand">
+        Staff Portal
+        <span>Negombo Town</span>
+      </a>
+      <div class="navbar-nav">
+        <span class="nav-link">Hello, <strong id="userName">Staff</strong></span>
+        <a href="#" onclick="logout()" class="nav-link">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container dashboard">
+    <div class="dashboard-header">
+      <h1>Station Staff Dashboard</h1>
+      <p>Update queue status, demand conditions, and station information.</p>
+    </div>
+
+    <div id="alertBox"></div>
+
+    <div id="staffWork">
+    <div class="card" id="stationInfo">
+      <p class="loading">Loading station info...</p>
+    </div>
+
+    <div class="card-grid">
+      <div class="card" id="queueCard">
+        <h3>Update Queue Status</h3>
+        <form id="queueForm">
+          <div class="form-group">
+            <label>Queue Length (vehicles)</label>
+            <input type="number" id="queueLength" class="form-control" min="0" required>
+          </div>
+          <div class="form-group">
+            <label>Estimated Wait Time (minutes)</label>
+            <input type="number" id="waitTime" class="form-control" min="0" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Update Queue</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Update Demand Conditions</h3>
+        <form id="demandForm">
+          <div class="form-group">
+            <label>Demand Level</label>
+            <select id="demandLevel" class="form-control">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Very High">Very High</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <input type="text" id="demandNotes" class="form-control" placeholder="Optional notes">
+          </div>
+          <button type="submit" class="btn btn-secondary">Update Demand</button>
+        </form>
+      </div>
+
+      <div class="card" id="stationCard">
+        <h3>Manage Station Info</h3>
+        <form id="stationForm">
+          <div class="form-group">
+            <label>Operating Hours</label>
+            <input type="text" id="operatingHours" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Fuel Available</label>
+            <select id="fuelAvailable" class="form-control">
+              <option value="1">Yes</option>
+              <option value="0">No</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Update Station</button>
+        </form>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <footer><p>Fuel Demand Prediction System — Staff Portal</p></footer>
+
+  <script src="/js/api.js"></script>
+  <script>
+    requireAuthPage(['staff', 'admin']);
+    let stationId = null;
+
+    window.onAuthReady = async (user) => {
+      stationId = user.stationId || 1;
+      loadStation();
+    };
+
+    async function loadStation() {
+      try {
+        const station = await API.get(`/api/staff/my-station?stationId=${stationId}`);
+        if (!station) {
+          document.getElementById('stationInfo').innerHTML = '<p>No station assigned.</p>';
+          return;
+        }
+        stationId = station.station_id;
+        document.getElementById('stationInfo').innerHTML = `
+          <h2>${station.station_name}</h2>
+          <p>${station.location} — ${station.area}</p>
+          <p>Current Demand: ${demandBadge(station.demand_level)} |
+             Queue: ${station.queue_length || 0} vehicles |
+             Wait: ${station.wait_time_minutes || 0} min</p>`;
+
+        document.getElementById('queueLength').value = station.queue_length || 0;
+        document.getElementById('waitTime').value = station.wait_time_minutes || 0;
+        document.getElementById('demandLevel').value = station.demand_level;
+        document.getElementById('operatingHours').value = station.operating_hours;
+        document.getElementById('fuelAvailable').value = station.fuel_available ? '1' : '0';
+      } catch (err) {
+        document.getElementById('stationInfo').innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+      }
+    }
+
+    document.getElementById('queueForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await API.put(`/api/staff/queue/${stationId}`, {
+          queueLength: parseInt(document.getElementById('queueLength').value),
+          waitTimeMinutes: parseInt(document.getElementById('waitTime').value),
+        });
+        showAlert('alertBox', 'Queue status updated successfully!', 'success');
+        loadStation();
+      } catch (err) {
+        showAlert('alertBox', err.message);
+      }
+    });
+
+    document.getElementById('demandForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await API.put(`/api/staff/demand/${stationId}`, {
+          demandLevel: document.getElementById('demandLevel').value,
+          notes: document.getElementById('demandNotes').value,
+        });
+        showAlert('alertBox', 'Demand conditions updated!', 'success');
+        loadStation();
+      } catch (err) {
+        showAlert('alertBox', err.message);
+      }
+    });
+
+    document.getElementById('stationForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await API.put(`/api/staff/station/${stationId}`, {
+          operatingHours: document.getElementById('operatingHours').value,
+          fuelAvailable: document.getElementById('fuelAvailable').value === '1',
+        });
+        showAlert('alertBox', 'Station information updated!', 'success');
+        loadStation();
+      } catch (err) {
+        showAlert('alertBox', err.message);
+      }
+    });
+  </script>
+  <script src="/js/shell.js"></script>
+  <script>
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            const loader = document.getElementById('page-loader');
+            if (loader) loader.classList.add('hide');
+        }, 1600);
+    });
+  </script>
+</body>
+</html>

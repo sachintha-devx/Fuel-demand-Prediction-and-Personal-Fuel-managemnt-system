@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Fuel Management System</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/shell.css">
+</head>
+<body>
+<div id="page-loader">
+    <span class="loader"></span>
+</div>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/dashboard.html" class="navbar-brand">
+
+        <img src="/images/logo.png" alt="FuelNet Logo" class="nav-logo">
+
+        <div>
+            FuelNet Negombo
+            <span>Smart Fuel Planning</span>
+        </div>
+
+      </a>
+      <div class="navbar-nav">
+
+        <div class="user-badge">
+            👋 Hello,
+            <strong id="userName">User</strong>
+        </div>
+
+        <a href="#" onclick="logout()" class="logout-btn">
+            Logout
+        </a>
+      </div>
+  </nav>
+
+  <div class="dashboard-welcome">
+
+    <h1>Welcome to FuelNet Negombo</h1>
+
+    <p>
+        Manage your fuel needs smarter with real-time fuel prices, live weather updates,
+        demand forecasting, station recommendations, and fuel planning tools.
+        FuelNet helps drivers save time, avoid unnecessary queues, and make informed
+        decisions before every journey.
+    </p>
+
+</div>
+
+  <div class="container dashboard">
+     <div class="card fuel-price-card">
+
+      <h2>⛽ Current Fuel Prices</h2>
+
+      <div id="fuelPricesContainer">
+        <p class="loading">Loading fuel prices...</p>
+      </div>
+
+    </div>
+
+    <div class="card weather-card">
+
+        <h2>🌤 Negombo Weather</h2>
+
+        <div class="weather-content">
+
+            <div class="weather-temp" id="weatherTemp">
+                --
+            </div>
+
+            <div class="weather-info">
+                <h3 id="weatherCondition">Loading...</h3>
+                <p id="weatherHumidity">Humidity: --</p>
+                <p id="weatherWind">Wind Speed: --</p>
+            </div>
+
+        </div>
+
+        <div class="weather-note">
+            Fuel demand may increase during evening hours due to current weather conditions.
+        </div>
+
+    </div>
+
+    <div class="dashboard-header">
+    
+     <h1>Drive Smarter with FuelNet</h1>
+      <p>
+      Get live fuel prices, weather updates, Plan your fuel visits with demand predictions, station recommendations, and fuel calculations.
+      </p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="calculator">Fuel Calculator</button>
+      <button class="tab" data-tab="prediction">Demand Prediction</button>
+      <button class="tab" data-tab="recommend">Recommended Stations</button>
+      <button class="tab" data-tab="stations">All Stations</button>
+      <button class="tab" data-tab="chatbot">Chatbot</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </div>
+
+    <!-- Fuel Calculator -->
+    <div id="calculator" class="tab-content active">
+      <div class="card">
+        <h2>Fuel Requirements Calculator</h2>
+        <p>Calculate how much fuel you need based on vehicle type and travel distance.</p>
+        <form id="calcForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="calcVehicle">Vehicle Type</label>
+              <select id="calcVehicle" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label for="calcDistance">Travel Distance (km)</label>
+              <input type="number" id="calcDistance" class="form-control" min="1" step="0.1" required placeholder="e.g. 50">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Calculate Fuel Required</button>
+        </form>
+        <div id="calcResult"></div>
+        <div id="fuelCostResult"></div>
+        
+      </div>
+      <div class="card">
+        <h3>Calculation History</h3>
+        <div id="calcHistory" class="table-responsive"><p class="loading">Loading...</p></div>
+      </div>
+    </div>
+
+    <!-- Demand Prediction -->
+    <div id="prediction" class="tab-content">
+      <div class="card">
+        <h2>Rule-Based Demand Prediction</h2>
+        <p>Forecast fuel demand by time and location using predefined rules (not AI).</p>
+        <form id="predictForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="predictDay">Day</label>
+              <select id="predictDay" class="form-control">
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="predictTime">Time</label>
+              <input type="time" id="predictTime" class="form-control" value="08:00">
+            </div>
+          </div>
+          <label class="inline-check" for="sendPredictionEmail">
+            <input type="checkbox" id="sendPredictionEmail">
+            Send prediction to my email
+          </label>
+          <button type="submit" class="btn btn-primary">Predict Demand</button>
+        </form>
+        <div id="predictResult"></div>
+        <div id="predictionEmailStatus"></div>
+      </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div id="recommend" class="tab-content">
+      <div class="card">
+        <h2>Recommended Fuel Stations</h2>
+        <p>Stations ranked by lowest crowd levels, queue length, and predicted demand.</p>
+        <form id="recommendForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="recDay">Day</label>
+              <select id="recDay" class="form-control">
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="recTime">Time</label>
+              <input type="time" id="recTime" class="form-control" value="08:00">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-secondary">Get Recommendations</button>
+        </form>
+        <div id="recommendResult"></div>
+      </div>
+    </div>
+
+    <!-- All Stations -->
+    <div id="stations" class="tab-content">
+      <div class="card">
+        <h2>All Fuel Stations in Negombo</h2>
+        <div id="allStations"><p class="loading">Loading...</p></div>
+      </div>
+    </div>
+
+    <div id="settings" class="tab-content">
+      <div class="card">
+        <h2>Email notification preferences</h2>
+        <p>Optional alerts stay off until you enable them. Password and account security emails are always sent.</p>
+        <form id="preferenceForm">
+          <label class="inline-check"><input type="checkbox" id="prefDemand"> Fuel demand email alerts</label>
+          <label class="inline-check"><input type="checkbox" id="prefQueue"> Queue update emails</label>
+          <label class="inline-check"><input type="checkbox" id="prefAvailability"> Fuel availability emails</label>
+          <label class="inline-check"><input type="checkbox" id="prefStationStatus"> Station status emails</label>
+          <label class="inline-check"><input type="checkbox" id="prefPrice"> Fuel price update emails</label>
+          <label class="inline-check"><input type="checkbox" id="prefSystem"> Other optional system notifications</label>
+          <label class="inline-check"><input type="checkbox" id="prefInApp" checked> In-app notifications</label>
+          <h3>Station subscriptions</h3>
+          <p>Follow one or more stations. Optional emails are sent only for those stations.</p>
+          <div id="stationSubscriptionList"></div>
+          <button type="submit" class="btn btn-primary">Save preferences</button>
+        </form>
+        <div id="preferenceStatus"></div>
+      </div>
+      <div class="card">
+        <h2>Change password</h2>
+        <form id="passwordForm">
+          <div class="form-group">
+            <label for="currentPassword">Current Password</label>
+            <input type="password" id="currentPassword" class="form-control" required autocomplete="current-password">
+          </div>
+          <div class="form-group">
+            <label for="newPassword">New Password</label>
+            <input type="password" id="newPassword" class="form-control" required minlength="8" autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label for="confirmNewPassword">Confirm New Password</label>
+            <input type="password" id="confirmNewPassword" class="form-control" required minlength="8" autocomplete="new-password">
+          </div>
+          <button type="submit" class="btn btn-primary">Update password</button>
+        </form>
+        <div id="passwordStatus"></div>
+      </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div id="chatbot" class="tab-content">
+      <div class="card">
+        <h2>Chatbot Assistant</h2>
+        <div class="chatbot-container">
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-message bot">Hello! I can help with fuel demand, queues, calculations, and station info in Negombo. What would you like to know?</div>
+          </div>
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" class="form-control" placeholder="Ask about queues, fuel calculation, best times...">
+            <button id="chatSend" class="btn btn-primary">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer><p>Fuel Demand Prediction System — Negombo Town</p></footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/shell.js"></script>
+  <script>
+    window.addEventListener('load', () => {
+
+        setTimeout(() => {
+
+            const loader =
+            document.getElementById('page-loader');
+
+            if(loader){
+                loader.classList.add('hide');
+            }
+
+        }, 1600);
+
+    });
+</script>
+</body>
+</html>
